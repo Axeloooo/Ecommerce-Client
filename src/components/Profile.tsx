@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { TicketInterface } from "../vite-env";
-import { getTicketsByEmail } from "../functions/profile";
+import { getTickets } from "../functions/profile";
 import Loader from "./Loader";
 
 function Profile() {
@@ -10,11 +10,7 @@ function Profile() {
 
   const fetchTickets = async () => {
     try {
-      const uid = localStorage.getItem("uid");
-      if (!uid) {
-        throw new Error("Unable to retrieve email.");
-      }
-      const tickets: TicketInterface[] = await getTicketsByEmail(uid);
+      const tickets: TicketInterface[] = await getTickets();
       setTickets(tickets);
       setLoading(false);
     } catch (err) {
