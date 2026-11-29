@@ -42,14 +42,28 @@ export async function postProductInCart(
   return res.json();
 }
 
-export async function postPurchase(cid: string): Promise<TicketInterface> {
+// The API verifies the PaymentIntent with Stripe before creating the ticket.
+export async function postPurchase(
+  cid: string,
+  paymentIntentId: string
+): Promise<TicketInterface> {
   const res: Response = await fetch(
     `${import.meta.env.VITE_API_URL}/api/carts/${cid}/purchase`,
     {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ paymentIntentId }),
       credentials: "include",
       mode: "cors",
     }
   );
-  return res.json();
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(
+      typeof data === "string" ? data : "Error completing the purchase."
+    );
+  }
+  return data;
 }
